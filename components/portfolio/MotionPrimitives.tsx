@@ -1,16 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   animate,
   motion,
+  MotionValue,
   useInView,
   useMotionValue,
   useReducedMotion,
+  useScroll,
   useSpring,
   useTransform,
 } from "framer-motion";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type RevealVariant =
@@ -258,6 +261,7 @@ interface SplitTextRevealProps {
   delay?: number;
   stagger?: number;
   immediate?: boolean;
+  ready?: boolean;
 }
 
 export function SplitTextReveal({
@@ -266,6 +270,7 @@ export function SplitTextReveal({
   delay = 0,
   stagger = 0.06,
   immediate = false,
+  ready = true,
 }: SplitTextRevealProps) {
   const prefersReduced = useReducedMotion();
   const words = text.split(" ");
@@ -285,14 +290,18 @@ export function SplitTextReveal({
             className="inline-block"
             initial={{ y: "105%", opacity: 0 }}
             {...(immediate
-              ? { animate: { y: "0%", opacity: 1 } }
+              ? {
+                  animate: ready
+                    ? { y: "0%", opacity: 1 }
+                    : { y: "105%", opacity: 0 },
+                }
               : {
                   whileInView: { y: "0%", opacity: 1 },
                   viewport: { once: true, amount: "some" },
                 })}
             transition={{
               duration: 0.58,
-              delay: delay + index * stagger,
+              delay: ready ? delay + index * stagger : 0,
               ease: [0.22, 1, 0.36, 1],
             }}
           >
@@ -481,5 +490,349 @@ export function LiveMalangClock({
         {time ? ` · ${time} WIB` : " · WIB"}
       </span>
     </span>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  LiquidHoverText: SVG Turbulence / Displacement Hover Distortion           */
+/* -------------------------------------------------------------------------- */
+
+interface LiquidHoverTextProps {
+  children: React.ReactNode;
+  className?: string;
+  intensity?: number;
+}
+
+export function LiquidHoverText({
+  children,
+  className,
+  intensity = 12,
+}: LiquidHoverTextProps) {
+  const prefersReduced = useReducedMotion();
+  const rawId = useId();
+  const filterId = `liquid-${rawId.replace(/:/g, "")}`;
+  const containerRef = useRef<HTMLSpanElement>(null);
+  const turbRef = useRef<SVGFETurbulenceElement>(null);
+  const dispRef = useRef<SVGFEDisplacementMapElement>(null);
+  const stateRef = useRef({ current: 0, target: 0, raf: 0 as number | null });
+
+  useEffect(() => {
+    const state = stateRef.current;
+    return () => {
+      if (state.raf !== null) {
+        cancelAnimationFrame(state.raf);
+        state.raf = null;
+      }
+    };
+  }, []);
+
+  const stepAnimation = () => {
+    const state = stateRef.current;
+    state.current += (state.target - state.current) * 0.16;
+
+    if (Math.abs(state.target - state.current) < 0.08) {
+      state.current = state.target;
+    }
+
+    if (dispRef.current) {
+      dispRef.current.setAttribute("scale", state.current.toFixed(2));
+    }
+
+    if (containerRef.current) {
+      containerRef.current.style.filter =
+        state.current < 0.1 && state.target === 0 ? "" : `url(#${filterId})`;
+    }
+
+    if (state.current !== state.target) {
+      state.raf = requestAnimationFrame(stepAnimation);
+    } else {
+      state.raf = null;
+    }
+  };
+
+  const ensureRunning = () => {
+    if (stateRef.current.raf === null) {
+      stateRef.current.raf = requestAnimationFrame(stepAnimation);
+    }
+  };
+
+  const handleMouseEnter = () => {
+    if (
+      prefersReduced ||
+      typeof window === "undefined" ||
+      !window.matchMedia("(pointer: fine)").matches
+    ) {
+      return;
+    }
+    stateRef.current.target = intensity;
+    ensureRunning();
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLSpanElement>) => {
+    if (prefersReduced || !containerRef.current || !turbRef.current) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    const fx = (0.012 + nx * 0.01).toFixed(4);
+    const fy = (0.036 + ny * 0.018).toFixed(4);
+    turbRef.current.setAttribute("baseFrequency", `${fx} ${fy}`);
+  };
+
+  const handleMouseLeave = () => {
+    stateRef.current.target = 0;
+    ensureRunning();
+  };
+
+  if (prefersReduced) {
+    return <span className={className}>{children}</span>;
+  }
+
+  return (
+    <span
+      className={cn("relative inline-block", className)}
+      onMouseEnter={handleMouseEnter}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+    >
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute h-0 w-0 overflow-hidden"
+      >
+        <defs>
+          <filter id={filterId} x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence
+              ref={turbRef}
+              type="fractalNoise"
+              baseFrequency="0.015 0.045"
+              numOctaves="2"
+              seed="2"
+              result="noise"
+            />
+            <feDisplacementMap
+              ref={dispRef}
+              in="SourceGraphic"
+              in2="noise"
+              scale="0"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </defs>
+      </svg>
+      <span ref={containerRef} className="inline-block will-change-[filter]">
+        {children}
+      </span>
+    </span>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  CircularScrollStamp: Rotating Editorial Text Stamp Badge                  */
+/* -------------------------------------------------------------------------- */
+
+interface CircularScrollStampProps {
+  text?: string;
+  onClick?: () => void;
+  ariaLabel?: string;
+  size?: number;
+  accent?: "blue" | "pink" | "dark";
+  icon?: "down" | "up-right";
+  className?: string;
+}
+
+const stampThemes = {
+  blue: {
+    ring: "border-[#BFDBFE] bg-white/92 text-[#1D4ED8] shadow-[0_10px_28px_-6px_rgba(37,99,235,0.2)]",
+    core: "bg-[#EFF6FF] border-[#BFDBFE] text-[#2563EB]",
+  },
+  pink: {
+    ring: "border-[#F9A8D4] bg-white/92 text-[#9D174D] shadow-[0_10px_28px_-6px_rgba(219,39,119,0.2)]",
+    core: "bg-[#FDF2F8] border-[#F9A8D4] text-[#DB2777]",
+  },
+  dark: {
+    ring: "border-[#CBD2DF] bg-white/92 text-[#111216] shadow-[0_10px_28px_-6px_rgba(17,18,22,0.14)]",
+    core: "bg-[#F1F3F7] border-[#E2E5EC] text-[#111216]",
+  },
+};
+
+export function CircularScrollStamp({
+  text = "SCROLL TO EXPLORE • SELECTED WORKS • ",
+  onClick,
+  ariaLabel,
+  size = 104,
+  accent = "pink",
+  icon = "down",
+  className,
+}: CircularScrollStampProps) {
+  const rawId = useId();
+  const pathId = `stamp-${rawId.replace(/:/g, "")}`;
+  const theme = stampThemes[accent];
+  const Icon = icon === "up-right" ? ArrowUpRight : ArrowDown;
+
+  const content = (
+    <>
+      <svg
+        viewBox="0 0 100 100"
+        className="w-full h-full animate-spin-slow"
+        aria-hidden="true"
+      >
+        <defs>
+          <path
+            id={pathId}
+            d="M 50,50 m -36,0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+          />
+        </defs>
+        <text
+          fill="currentColor"
+          className="font-mono text-[8.2px] font-bold uppercase tracking-[0.2em]"
+        >
+          <textPath href={`#${pathId}`} startOffset="0%">
+            {text}
+          </textPath>
+        </text>
+      </svg>
+      <span
+        className={cn(
+          "absolute inset-0 m-auto w-9 h-9 rounded-full border flex items-center justify-center transition-transform duration-300 group-hover:scale-110",
+          theme.core
+        )}
+        aria-hidden="true"
+      >
+        <Icon className="w-4 h-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+      </span>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={ariaLabel || text}
+        style={{ width: size, height: size }}
+        className={cn(
+          "group relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border backdrop-blur-md transition-transform duration-300 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]",
+          theme.ring,
+          className
+        )}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+      className={cn(
+        "group relative inline-flex items-center justify-center rounded-full border backdrop-blur-md",
+        theme.ring,
+        className
+      )}
+    >
+      {content}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  ScrollScrubText: Word-by-Word Scroll-Linked Manifesto Reveal              */
+/* -------------------------------------------------------------------------- */
+
+export interface ScrubSegment {
+  text: string;
+  highlight?: "blue" | "pink";
+}
+
+interface ScrollScrubTextProps {
+  segments: ScrubSegment[];
+  className?: string;
+}
+
+interface ScrubWordProps {
+  word: string;
+  highlight?: "blue" | "pink";
+  progress: MotionValue<number>;
+  range: [number, number];
+  isLast: boolean;
+}
+
+function ScrubWord({
+  word,
+  highlight,
+  progress,
+  range,
+  isLast,
+}: ScrubWordProps) {
+  const targetColor =
+    highlight === "blue"
+      ? "#2563EB"
+      : highlight === "pink"
+      ? "#BE185D"
+      : "#111216";
+
+  const opacity = useTransform(progress, range, [0.22, 1]);
+  const color = useTransform(progress, range, ["#CBD2DF", targetColor]);
+
+  return (
+    <motion.span style={{ opacity, color }} className="inline-block">
+      {word}
+      {!isLast ? "\u00A0" : null}
+    </motion.span>
+  );
+}
+
+export function ScrollScrubText({ segments, className }: ScrollScrubTextProps) {
+  const containerRef = useRef<HTMLParagraphElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start 0.88", "end 0.45"],
+  });
+
+  const words: { word: string; highlight?: "blue" | "pink" }[] = [];
+  for (const seg of segments) {
+    const parts = seg.text.trim().split(/\s+/).filter(Boolean);
+    for (const part of parts) {
+      words.push({ word: part, highlight: seg.highlight });
+    }
+  }
+
+  return (
+    <p ref={containerRef} className={cn("flex flex-wrap", className)}>
+      {prefersReduced
+        ? words.map((item, idx) => (
+            <span
+              key={`${item.word}-${idx}`}
+              className={
+                item.highlight === "blue"
+                  ? "text-[#2563EB]"
+                  : item.highlight === "pink"
+                  ? "text-[#BE185D]"
+                  : "text-[#111216]"
+              }
+            >
+              {item.word}
+              {idx < words.length - 1 ? "\u00A0" : null}
+            </span>
+          ))
+        : words.map((item, idx) => {
+            const start = idx / Math.max(1, words.length);
+            const end = Math.min(1, start + 1 / Math.max(1, words.length) + 0.08);
+            return (
+              <ScrubWord
+                key={`${item.word}-${idx}`}
+                word={item.word}
+                highlight={item.highlight}
+                progress={scrollYProgress}
+                range={[start, end]}
+                isLast={idx === words.length - 1}
+              />
+            );
+          })}
+    </p>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   Barlow_Condensed,
+  Caveat,
   Inter,
   JetBrains_Mono,
   Playfair_Display,
@@ -29,6 +30,12 @@ const barlowCondensed = Barlow_Condensed({
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+});
+
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
 });
 
 const FULL_NAME = "Dimas Brahmantya Aryasena";
@@ -163,7 +170,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${playfair.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${inter.variable} ${playfair.variable} ${barlowCondensed.variable} ${jetbrainsMono.variable} ${caveat.variable} antialiased`}
     >
       <head>
         <script

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { projectsData } from "@/data/projects";
 import { Project } from "@/types/project";
 import { Navbar, NavTab } from "@/components/portfolio/Navbar";
+import { PreloaderCurtain } from "@/components/portfolio/PreloaderCurtain";
 import { HeroSection } from "@/components/portfolio/HeroSection";
 import {
   ProjectsSection,
@@ -12,6 +13,7 @@ import {
 import { ProfileSection } from "@/components/portfolio/ProfileSection";
 import { ContactSection } from "@/components/portfolio/ContactSection";
 import { ContactModal } from "@/components/portfolio/ContactModal";
+import { useSmoothScroll } from "@/components/portfolio/MotionProvider";
 import { SITE_URL } from "@/lib/site";
 import ProjectDetailModal from "@/components/ProjectDetailModal";
 
@@ -24,12 +26,14 @@ const jsonLdProfilePage = {
 };
 
 export default function Portfolio() {
+  const [heroRevealed, setHeroRevealed] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>("home");
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [copied, setCopied] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { scrollTo } = useSmoothScroll();
 
   useEffect(() => {
     return () => {
@@ -61,10 +65,7 @@ export default function Portfolio() {
   }, []);
 
   const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
+    scrollTo(`#${id}`);
   };
 
   const handleCopyEmail = async () => {
@@ -82,6 +83,8 @@ export default function Portfolio() {
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#111216] font-sans relative overflow-x-clip">
+      <PreloaderCurtain onRevealStart={() => setHeroRevealed(true)} />
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdProfilePage) }}
@@ -97,6 +100,7 @@ export default function Portfolio() {
         <HeroSection
           projectsCount={projectsData.length}
           onScrollToSection={scrollToSection}
+          revealReady={heroRevealed}
         />
 
         <ProjectsSection
