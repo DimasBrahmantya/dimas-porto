@@ -1,4 +1,4 @@
-﻿import { Project } from "@/types/project";
+import { Project } from "@/types/project";
 
 export const projectsData: Project[] = [
   {
@@ -119,6 +119,66 @@ export const projectsData: Project[] = [
     liveUrl: "https://remadja-inc.vercel.app/",
   },
   {
+    id: "ai-doc-assist",
+    title: "Folio — AI Document Assistant",
+    type: "AI / RAG Web App",
+    category: "webapp",
+    role: "Full-Stack & AI Engineer",
+    desc: "Built an end-to-end PDF RAG workspace using Next.js, TypeScript, Google Gemini API, and Supabase pgvector with page-level source citations and synchronized PDF highlighting.",
+    fullDescription:
+      "Folio (AI Document Assistant) is a full-stack Retrieval-Augmented Generation (RAG) web application that lets users upload PDF documents and ask natural-language questions grounded strictly in their uploaded files with verifiable page-level citations.\n\nMy Contribution: Architected the end-to-end PDF ingestion and semantic retrieval pipeline using unpdf text extraction, token-aware chunking, Google Gemini embeddings (@google/genai), and Supabase PostgreSQL pgvector similarity search with Row Level Security (RLS). Built the split-pane Next.js App Router workspace featuring a synchronized react-pdf viewer, clickable citation jump-to-page pills, signed direct-to-storage uploads, and Vitest unit/RLS integration tests.",
+    features: [
+      "Grounded PDF question-answering powered by Google Gemini API and pgvector similarity search",
+      "Clickable page-level source citations (p.N) with expandable snippets that jump directly in the PDF viewer",
+      "Split-pane chat and embedded react-pdf workspace with text selection toolbar and live indexing status",
+      "Signed direct-to-Supabase Storage uploads with server-side PDF validation and automatic chunking",
+      "Per-user data isolation enforced with Supabase Auth and PostgreSQL Row Level Security (RLS)",
+      "Automated Vitest unit, RLS security, and retrieval/answer evaluation scripts",
+    ],
+    tech: [
+      "Next.js",
+      "TypeScript",
+      "Gemini API",
+      "Supabase",
+      "pgvector",
+      "TailwindCSS",
+      "Vitest",
+    ],
+    image: "/projects/ai-doc-assist-v2.png",
+    githubUrl: "",
+    liveUrl: "",
+  },
+  {
+    id: "wms-nusantara",
+    title: "WMS Nusantara",
+    type: "Enterprise Web App",
+    category: "webapp",
+    role: "Full-Stack .NET Developer",
+    desc: "Engineered an enterprise Warehouse Management System using .NET 8, Blazor Server (MudBlazor), EF Core, and PostgreSQL with append-only stock ledger, moving average valuation, and FEFO allocation.",
+    fullDescription:
+      "WMS Nusantara is a Clean Architecture and Domain-Driven Design (DDD) Warehouse Management System built with .NET 8 (C#), Blazor Server (MudBlazor), and PostgreSQL (Supabase) for multi-warehouse inventory control and strict audit compliance.\n\nMy Contribution: Architected the four-layer Clean Architecture solution (Domain, Application, Infrastructure, Web), implemented an immutable append-only stock ledger with database-level anti-negative constraints and idempotency keys, built automated moving average HPP valuation, FEFO lot/batch allocation, multi-warehouse EF Core Global Query Filters, 5-role RBAC with separation of duties, and CSV/Excel/PDF reporting backed by 120 automated xUnit tests.",
+    features: [
+      "Immutable append-only stock ledger with database-level anti-negative stock checks and idempotency keys",
+      "Automated Moving Average (HPP) inventory valuation across goods receipts, stock outs, and adjustments",
+      "Full operational workflows: Purchase Orders (partial receipt), Inter-Warehouse Transfers (in_transit), Stock Opname, and Sales Orders with FEFO batch reservation",
+      "Granular 5-role RBAC (SuperAdmin, Supervisor, AdminGudang, PetugasGudang, Auditor) with anti-self-approval and multi-warehouse EF Core Global Query Filters",
+      "High-performance report exports to CSV (CsvHelper), Excel .xlsx (ClosedXML), and PDF (QuestPDF) plus Quartz.NET background jobs",
+      "120 automated Domain, Application, and Integration tests covering concurrency, valuation, and RBAC invariants",
+    ],
+    tech: [
+      ".NET 8",
+      "C#",
+      "Blazor Server",
+      "MudBlazor",
+      "EF Core",
+      "PostgreSQL",
+      "xUnit",
+    ],
+    image: "/projects/wms-v2.png",
+    githubUrl: "",
+    liveUrl: "",
+  },
+  {
     id: "smart-laundry",
     title: "Smart Laundry UI/UX",
     type: "UI/UX Case Study",
@@ -211,7 +271,7 @@ export const projectsData: Project[] = [
     role: "Full-Stack Web Developer",
     desc: "Designed, built, and deployed my personal portfolio using Next.js App Router, TypeScript, TailwindCSS, and Framer Motion with a searchable project archive and contact API.",
     fullDescription:
-      "My personal web portfolio built and deployed on Vercel to showcase my full-stack engineering and UI/UX work.\n\nMy Contribution: Designed the editorial light interface with WCAG AA contrast compliance, engineered the Next.js App Router frontend with custom Framer Motion primitives, built the searchable 10-project archive, and implemented the direct contact API route supporting Resend and Formspree.",
+      "My personal web portfolio built and deployed on Vercel to showcase my full-stack engineering and UI/UX work.\n\nMy Contribution: Designed the editorial light interface with WCAG AA contrast compliance, engineered the Next.js App Router frontend with custom Framer Motion primitives, built the searchable project archive, and implemented the direct contact API route supporting Resend and Formspree.",
     features: [
       "Next.js App Router architecture with optimized portrait and project imagery",
       "Filterable project archive with instant search and stack tags",

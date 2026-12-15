@@ -21,6 +21,8 @@ type ArchiveCategory = "all" | "webapp" | "uiux";
 const quickStacks = [
   "Next.js",
   "Supabase",
+  ".NET 8",
+  "Gemini API",
   "Laravel",
   "NestJS",
   "Figma",
