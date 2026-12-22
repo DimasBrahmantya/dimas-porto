@@ -69,7 +69,7 @@ export function ProfileSection() {
   return (
     <section
       id="about"
-      className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto"
+      className="scroll-mt-20 py-20 sm:py-24 px-4 sm:px-8 max-w-7xl mx-auto border-b border-[#E2E5EC]"
     >
       <ShapeReveal variant="fade-up" className="mb-10">
         <span className="font-mono text-xs font-bold tracking-[0.08em] text-[#BE185D] uppercase block mb-2">

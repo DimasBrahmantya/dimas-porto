@@ -77,7 +77,7 @@ export function ContactSection({
             {/* Left Headline, Spam-Protected Email Action & Direct Form CTA */}
             <div className="lg:col-span-7">
               <span className="font-mono text-xs font-bold tracking-[0.08em] text-[#BE185D] uppercase block mb-3">
-                <TextScramble text="03 / GET IN TOUCH" />
+                <TextScramble text="04 / GET IN TOUCH" />
               </span>
               <h2 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-[56px] text-[#111216] leading-none tracking-tight">
                 <SplitTextReveal text="Let's build" />

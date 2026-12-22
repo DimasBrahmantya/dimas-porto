@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { CV_HREF } from "@/lib/site";
 import { MagneticWrap } from "@/components/portfolio/MotionPrimitives";
 
-export type NavTab = "home" | "works" | "about" | "contact";
+export type NavTab = "home" | "works" | "about" | "certificates" | "contact";
 
 interface NavbarProps {
   activeTab: NavTab;
@@ -28,6 +28,7 @@ const navItems: { id: NavTab; label: string }[] = [
   { id: "home", label: "Home" },
   { id: "works", label: "Works" },
   { id: "about", label: "About" },
+  { id: "certificates", label: "Certificates" },
   { id: "contact", label: "Contact" },
 ];
 
