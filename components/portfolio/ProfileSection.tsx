@@ -59,10 +59,21 @@ const stackGroups = [
   },
 ];
 
-const internshipHighlights = [
-  "Built and improved the hospital's outpatient registration module using Laravel, PHP, MySQL, and Bootstrap.",
-  "Used by hospital registration staff and outpatient clinic teams to handle BPJS Kesehatan and general patient intake.",
-  "Translated operational feedback from hospital staff into structured patient lookup and queue-slip workflows.",
+const experiences = [
+  {
+    rolePeriod: "IT DEVELOPER INTERN | DEC 2026 - PRESENT",
+    company: "PT Reethau Cipta Energi",
+    highlights: [] as string[],
+  },
+  {
+    rolePeriod: "FULLSTACK WEB DEVELOPER INTERN | AUG 2025 - SEP 2025",
+    company: "RSUD Grati Hospital, Pasuruan",
+    highlights: [
+      "Built and improved the hospital's outpatient registration module using Laravel, PHP, MySQL, and Bootstrap.",
+      "Used by hospital registration staff and outpatient clinic teams to handle BPJS Kesehatan and general patient intake.",
+      "Translated operational feedback from hospital staff into structured patient lookup and queue-slip workflows.",
+    ],
+  },
 ];
 
 export function ProfileSection() {
@@ -100,40 +111,49 @@ export function ProfileSection() {
 
                 <div className="space-y-6">
                   {/* Experience */}
-                  <motion.div
-                    initial={{ opacity: 0, x: -14 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: "some" }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex items-start gap-3"
-                  >
-                    <motion.span
-                      initial={{ scale: 0 }}
-                      whileInView={{ scale: 1 }}
+                  {experiences.map((exp, idx) => (
+                    <motion.div
+                      key={`${exp.company}-${exp.rolePeriod}`}
+                      initial={{ opacity: 0, x: -14 }}
+                      whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true, amount: "some" }}
                       transition={{
-                        type: "spring",
-                        stiffness: 360,
-                        damping: 20,
-                        delay: 0.1,
+                        duration: 0.45,
+                        delay: idx * 0.08,
+                        ease: [0.22, 1, 0.36, 1],
                       }}
-                      className="w-2.5 h-2.5 rounded-full bg-[#DB2777] mt-1.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <span className="font-mono text-[11px] font-bold text-[#BE185D] uppercase tracking-wider block">
-                        FULLSTACK WEB DEVELOPER INTERN | AUG 2025 - SEP 2025
-                      </span>
-                      <p className="text-base font-bold text-[#111216] mt-0.5">
-                        RSUD Grati Hospital, Pasuruan
-                      </p>
-                      <ul className="mt-2 space-y-1.5 text-xs sm:text-[13px] text-[#5A6272] leading-relaxed list-disc pl-4">
-                        {internshipHighlights.map((point) => (
-                          <li key={point}>{point}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  </motion.div>
+                      className="flex items-start gap-3"
+                    >
+                      <motion.span
+                        initial={{ scale: 0 }}
+                        whileInView={{ scale: 1 }}
+                        viewport={{ once: true, amount: "some" }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 360,
+                          damping: 20,
+                          delay: 0.1 + idx * 0.06,
+                        }}
+                        className="w-2.5 h-2.5 rounded-full bg-[#DB2777] mt-1.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <div>
+                        <span className="font-mono text-[11px] font-bold text-[#BE185D] uppercase tracking-wider block">
+                          {exp.rolePeriod}
+                        </span>
+                        <p className="text-base font-bold text-[#111216] mt-0.5">
+                          {exp.company}
+                        </p>
+                        {exp.highlights.length > 0 && (
+                          <ul className="mt-2 space-y-1.5 text-xs sm:text-[13px] text-[#5A6272] leading-relaxed list-disc pl-4">
+                            {exp.highlights.map((point) => (
+                              <li key={point}>{point}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
 
                   {/* Education */}
                   <motion.div
@@ -142,7 +162,7 @@ export function ProfileSection() {
                     viewport={{ once: true, amount: "some" }}
                     transition={{
                       duration: 0.45,
-                      delay: 0.1,
+                      delay: 0.16,
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     className="flex items-start gap-3"
@@ -155,7 +175,7 @@ export function ProfileSection() {
                         type: "spring",
                         stiffness: 360,
                         damping: 20,
-                        delay: 0.18,
+                        delay: 0.24,
                       }}
                       className="w-2.5 h-2.5 rounded-full bg-[#2563EB] mt-1.5 shrink-0"
                       aria-hidden="true"
